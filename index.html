@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARGUS — Omniscient Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Montserrat:wght@300;400;500;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07090f;
+    --surface: #0b0e1a;
+    --card: #0e1220;
+    --card2: #111526;
+    --accent: #4a8fff;
+    --accent-dim: rgba(74,143,255,0.12);
+    --gold: #b8964a;
+    --text: #dde2ef;
+    --text-dim: #8891a8;
+    --muted: #505878;
+    --border: rgba(255,255,255,0.07);
+    --border-accent: rgba(74,143,255,0.2);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    overflow-x: hidden;
+  }
+
+  body.use-crosshair { cursor: crosshair; }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9000;
+  }
+
+  .bg-grid {
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(74,143,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(74,143,255,0.025) 1px, transparent 1px);
+    background-size: 72px 72px;
+    pointer-events: none; z-index: 0;
+  }
+
+  .cursor-dot {
+    position: fixed; width: 5px; height: 5px;
+    background: var(--accent); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    box-shadow: 0 0 8px var(--accent);
+  }
+  .cursor-ring {
+    position: fixed; width: 28px; height: 28px;
+    border: 1px solid rgba(74,143,255,0.45); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+  }
+
+  .scan-line {
+    position: fixed; left: 0; width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(74,143,255,0.15) 50%, transparent);
+    pointer-events: none; z-index: 8999;
+    animation: scan 10s linear infinite;
+  }
+  @keyframes scan { from { top:-1px; } to { top:100vh; } }
+
+  /* ─── NAV ─────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 500;
+    height: 76px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 56px;
+    background: rgba(7,9,15,0.94);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none; flex-shrink: 0;
+  }
+  .nav-logo svg { width: 30px; height: 30px; }
+  .nav-logo-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500; font-size: 20px;
+    letter-spacing: 7px; color: var(--text); text-transform: uppercase;
+  }
+
+  .nav-center {
+    display: flex; gap: 44px; list-style: none;
+    position: absolute; left: 50%; transform: translateX(-50%);
+  }
+  .nav-center a {
+    color: var(--muted); text-decoration: none;
+    font-size: 9px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+    transition: color 0.3s; padding-bottom: 2px;
+    position: relative;
+  }
+  .nav-center a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px; background: var(--accent); transition: width 0.3s;
+  }
+  .nav-center a:hover { color: var(--text); }
+  .nav-center a:hover::after { width: 100%; }
+
+  .nav-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border-accent); background: transparent;
+    color: var(--text-dim); padding: 9px 24px;
+    font-family: 'Montserrat', sans-serif; font-size: 9px; font-weight: 600;
+    letter-spacing: 3px; text-transform: uppercase; text-decoration: none;
+    transition: all 0.3s; white-space: nowrap;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent); border: 1px solid var(--accent);
+    color: #07090f; padding: 9px 24px;
+    font-family: 'Montserrat', sans-serif; font-size: 9px; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase; text-decoration: none;
+    transition: all 0.3s; white-space: nowrap;
+  }
+  .btn-primary:hover { background: transparent; color: var(--accent); }
+
+  /* ─── HERO ────────────────────────────────────── */
+  .hero {
+    min-height: 100vh; position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 120px 32px 100px; overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute; width: 900px; height: 900px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(74,143,255,0.065) 0%, transparent 65%);
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    pointer-events: none;
+  }
+
+  .hero-ring {
+    position: absolute; border-radius: 50%;
+    border: 1px solid rgba(74,143,255,0.055);
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    pointer-events: none;
+  }
+  .hero-ring:nth-child(2) { width: 480px; height: 480px; animation: hspin 42s linear infinite; }
+  .hero-ring:nth-child(3) { width: 640px; height: 640px; animation: hspin 62s linear infinite reverse; border-color: rgba(184,150,74,0.04); }
+  .hero-ring:nth-child(4) { width: 820px; height: 820px; animation: hspin 82s linear infinite; }
+  .hero-ring::after {
+    content: ''; position: absolute; width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent); top: -2.5px; left: 50%; box-shadow: 0 0 10px var(--accent);
+  }
+  .hero-ring:nth-child(3)::after { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+  @keyframes hspin {
+    from { transform: translate(-50%,-50%) rotate(0deg); }
+    to   { transform: translate(-50%,-50%) rotate(360deg); }
+  }
+
+  .hero-mark { width: 52px; height: 52px; margin: 0 auto 32px; opacity: 0; animation: rise 1s 0.2s forwards; }
+
+  .hero-kicker {
+    font-size: 9px; font-weight: 600; letter-spacing: 6px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 22px; opacity: 0; animation: rise 1s 0.4s forwards;
+  }
+
+  .hero-headline {
+    font-family: 'Cormorant Garamond', serif; font-weight: 300;
+    font-size: clamp(60px, 9vw, 130px); line-height: 0.95; letter-spacing: 3px;
+    color: var(--text); opacity: 0; animation: rise 1s 0.6s forwards;
+  }
+  .hero-headline em { font-style: normal; color: var(--accent); }
+
+  .hero-motto {
+    margin-top: 32px;
+    font-family: 'Cormorant Garamond', serif; font-weight: 400;
+    font-size: clamp(15px, 2.2vw, 20px); letter-spacing: 4px;
+    color: var(--gold); text-transform: uppercase;
+    opacity: 0; animation: rise 1s 0.85s forwards;
+  }
+  .hero-motto::before { content: '— '; opacity: 0.5; }
+  .hero-motto::after  { content: ' —'; opacity: 0.5; }
+
+  .hero-sub {
+    margin-top: 28px; font-size: 12px; font-weight: 300; line-height: 2;
+    color: var(--text-dim); max-width: 500px; letter-spacing: 0.3px;
+    opacity: 0; animation: rise 1s 1.05s forwards;
+  }
+
+  .hero-ctas {
+    display: flex; gap: 16px; margin-top: 52px; justify-content: center; flex-wrap: wrap;
+    opacity: 0; animation: rise 1s 1.25s forwards;
+  }
+  .hero-ctas .btn-primary { padding: 14px 44px; }
+  .hero-ctas .btn-ghost   { padding: 14px 44px; }
+
+  .hero-bottom-line {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-accent), transparent);
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── TICKER ──────────────────────────────────── */
+  .ticker-bar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    overflow: hidden; padding: 12px 0; position: relative; z-index: 1;
+  }
+  .ticker-track {
+    display: flex; white-space: nowrap; animation: tick 55s linear infinite;
+  }
+  .ticker-item {
+    font-size: 8px; font-weight: 600; letter-spacing: 3.5px; text-transform: uppercase;
+    color: var(--muted); padding: 0 48px; display: flex; align-items: center; gap: 12px;
+  }
+  .t-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ─── SECTIONS ────────────────────────────────── */
+  .sw { position: relative; z-index: 1; }
+  .si { max-width: 1220px; margin: 0 auto; padding: 0 56px; }
+
+  .sh {
+    padding-top: 116px; padding-bottom: 68px;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 40px;
+  }
+
+  .eyebrow {
+    font-size: 9px; font-weight: 600; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 18px;
+  }
+  .s-title {
+    font-family: 'Cormorant Garamond', serif; font-weight: 400;
+    font-size: clamp(34px, 4.2vw, 58px); line-height: 1.1; color: var(--text);
+  }
+  .s-desc {
+    font-size: 12px; font-weight: 300; line-height: 2;
+    color: var(--text-dim); max-width: 320px; flex-shrink: 0;
+  }
+  .s-rule { width: 1px; height: 36px; background: linear-gradient(180deg, var(--accent), transparent); margin-bottom: 10px; }
+
+  /* ─── CAPABILITIES ────────────────────────────── */
+  .cap-pb { padding-bottom: 120px; }
+
+  .cap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); }
+
+  .cap-card {
+    background: var(--card); padding: 52px 48px;
+    position: relative; overflow: hidden; transition: background 0.4s;
+  }
+  .cap-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(74,143,255,0.07) 0%, transparent 55%);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .cap-card:hover { background: var(--card2); }
+  .cap-card:hover::before { opacity: 1; }
+
+  .cap-num {
+    font-family: 'Cormorant Garamond', serif; font-size: 80px; font-weight: 300;
+    color: rgba(74,143,255,0.045); position: absolute; top: 14px; right: 24px; line-height: 1;
+    transition: color 0.4s; user-select: none;
+  }
+  .cap-card:hover .cap-num { color: rgba(74,143,255,0.09); }
+
+  .cap-icon {
+    width: 48px; height: 48px; border: 1px solid var(--border-accent);
+    background: var(--accent-dim); display: flex; align-items: center; justify-content: center;
+    margin-bottom: 28px;
+  }
+  .cap-icon svg { width: 22px; height: 22px; }
+
+  .cap-title {
+    font-family: 'Cormorant Garamond', serif; font-weight: 500;
+    font-size: 23px; letter-spacing: 0.5px; margin-bottom: 16px; color: var(--text);
+  }
+  .cap-body { font-size: 12px; font-weight: 300; line-height: 2; color: var(--text-dim); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 26px; }
+  .chip {
+    font-size: 8px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent); border: 1px solid var(--border-accent); padding: 5px 11px;
+    background: var(--accent-dim);
+  }
+
+  /* ─── ARCHITECTURE ────────────────────────────── */
+  .arch-bg {
+    background: var(--surface);
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding-bottom: 120px;
+  }
+
+  .flow-row {
+    display: flex; align-items: center; justify-content: center;
+    overflow-x: auto; padding: 12px 0 40px; scrollbar-width: none;
+  }
+  .flow-row::-webkit-scrollbar { display: none; }
+
+  .fn { flex-shrink: 0; text-align: center; width: 128px; }
+  .fc {
+    width: 68px; height: 68px; border: 1px solid var(--border-accent); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;
+    background: var(--card); transition: all 0.3s;
+  }
+  .fn:hover .fc { border-color: var(--accent); box-shadow: 0 0 24px rgba(74,143,255,0.15); }
+  .fc svg { width: 24px; height: 24px; }
+  .fl { font-size: 8px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+  .farrow { flex-shrink: 0; width: 48px; position: relative; top: -12px; }
+  .farrow::after {
+    content: ''; display: block; width: 100%; height: 1px;
+    background: linear-gradient(90deg, rgba(74,143,255,0.28), rgba(74,143,255,0.08));
+  }
+
+  .cert-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: var(--border); }
+  .cert-cell { background: var(--card); padding: 26px; text-align: center; }
+  .cert-val { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 500; color: var(--accent); letter-spacing: 2px; margin-bottom: 6px; }
+  .cert-lbl { font-size: 8px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+
+  /* ─── PREDICTIVE ──────────────────────────────── */
+  .pred-pb { padding-bottom: 120px; }
+
+  .pred-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+  .pred-card {
+    background: var(--card); border: 1px solid var(--border);
+    padding: 40px 32px; transition: all 0.4s;
+  }
+  .pred-card:hover { border-color: rgba(184,150,74,0.22); background: var(--card2); transform: translateY(-3px); }
+  .pred-bar { width: 26px; height: 2px; background: var(--gold); margin-bottom: 26px; }
+  .pred-title { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 21px; margin-bottom: 14px; color: var(--text); }
+  .pred-body { font-size: 12px; font-weight: 300; line-height: 2; color: var(--text-dim); }
+  .pred-stat {
+    margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);
+    font-size: 9px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--gold);
+  }
+
+  /* ─── CTA ─────────────────────────────────────── */
+  .cta-sec {
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 140px 0; text-align: center; position: relative; overflow: hidden;
+  }
+  .cta-bg-txt {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    font-family: 'Cormorant Garamond', serif; font-weight: 300;
+    font-size: clamp(100px,18vw,260px); color: rgba(74,143,255,0.022);
+    letter-spacing: 18px; white-space: nowrap; user-select: none; pointer-events: none;
+  }
+  .cta-inner { position: relative; z-index: 2; max-width: 660px; margin: 0 auto; padding: 0 32px; }
+  .cta-title { font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: clamp(34px,4.5vw,56px); line-height: 1.2; margin-bottom: 18px; }
+  .cta-sub { font-size: 12px; font-weight: 300; line-height: 2; color: var(--text-dim); margin-bottom: 48px; }
+  .cta-form { display: flex; max-width: 480px; margin: 0 auto; }
+  .cta-input {
+    flex: 1; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-right: none;
+    color: var(--text); padding: 15px 20px;
+    font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 300;
+    outline: none; transition: border-color 0.3s; min-width: 0;
+  }
+  .cta-input:focus { border-color: var(--accent); }
+  .cta-input::placeholder { color: var(--muted); }
+  .cta-btn {
+    background: var(--accent); border: 1px solid var(--accent); color: #07090f;
+    padding: 15px 28px; font-family: 'Montserrat', sans-serif; font-size: 9px; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase; cursor: pointer; transition: all 0.3s; flex-shrink: 0;
+  }
+  .cta-btn:hover { background: transparent; color: var(--accent); }
+  .cta-note { margin-top: 18px; font-size: 8px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; opacity: 0.55; }
+
+  /* ─── FOOTER ──────────────────────────────────── */
+  footer {
+    padding: 36px 56px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; z-index: 1; gap: 24px; flex-wrap: wrap;
+  }
+  .f-brand { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 500; letter-spacing: 6px; color: var(--muted); text-transform: uppercase; }
+  .f-copy { font-size: 8px; letter-spacing: 1.5px; color: var(--muted); opacity: 0.4; text-transform: uppercase; }
+  .f-links { display: flex; gap: 24px; list-style: none; }
+  .f-links a { font-size: 8px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.3s; }
+  .f-links a:hover { color: var(--accent); }
+
+  /* ─── LOGIN MODAL ────────────────────────────── */
+  .login-overlay {
+    position: fixed; inset: 0; z-index: 10000;
+    background: rgba(7,9,15,0.88); backdrop-filter: blur(16px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.35s;
+  }
+  .login-overlay.active { opacity: 1; pointer-events: all; }
+
+  .login-box {
+    background: var(--card); border: 1px solid var(--border-accent);
+    padding: 52px 44px 44px; width: 380px; max-width: 92vw;
+    position: relative; transform: translateY(16px) scale(0.97);
+    transition: transform 0.35s;
+  }
+  .login-overlay.active .login-box { transform: translateY(0) scale(1); }
+
+  .login-close {
+    position: absolute; top: 16px; right: 18px;
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-size: 18px; line-height: 1; transition: color 0.3s;
+  }
+  .login-close:hover { color: var(--text); }
+
+  .login-eye { text-align: center; margin-bottom: 24px; }
+  .login-eye svg { width: 36px; height: 36px; }
+
+  .login-title {
+    font-family: 'Cormorant Garamond', serif; font-weight: 500;
+    font-size: 24px; letter-spacing: 4px; text-transform: uppercase;
+    text-align: center; color: var(--text); margin-bottom: 6px;
+  }
+  .login-subtitle {
+    text-align: center; font-size: 9px; font-weight: 600;
+    letter-spacing: 4px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 36px;
+  }
+
+  .login-field { margin-bottom: 16px; }
+  .login-label {
+    display: block; font-size: 8px; font-weight: 600;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px;
+  }
+  .login-input {
+    width: 100%; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border); color: var(--text);
+    padding: 13px 16px; font-family: 'Montserrat', sans-serif;
+    font-size: 12px; font-weight: 300; outline: none;
+    transition: border-color 0.3s;
+  }
+  .login-input:focus { border-color: var(--accent); }
+  .login-input::placeholder { color: var(--muted); }
+
+  .login-error {
+    font-size: 9px; font-weight: 500; color: #c0392b;
+    letter-spacing: 1px; margin-bottom: 12px; min-height: 16px;
+    text-align: center; transition: opacity 0.3s; opacity: 0;
+  }
+  .login-error.show { opacity: 1; }
+
+  .login-submit {
+    width: 100%; background: var(--accent); border: 1px solid var(--accent);
+    color: #07090f; padding: 14px; font-family: 'Montserrat', sans-serif;
+    font-size: 9px; font-weight: 700; letter-spacing: 3px;
+    text-transform: uppercase; cursor: pointer; transition: all 0.3s;
+    margin-top: 4px;
+  }
+  .login-submit:hover { background: transparent; color: var(--accent); }
+
+  .login-scan {
+    position: absolute; left: 0; width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(74,143,255,0.25) 50%, transparent);
+    animation: scan 4s linear infinite; pointer-events: none;
+  }
+
+  /* ─── REVEAL ANIMATION ────────────────────────── */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.vis { opacity: 1; transform: translateY(0); }
+
+  /* ─── SCROLLBAR ───────────────────────────────── */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(74,143,255,0.28); }
+
+  /* ─── RESPONSIVE ──────────────────────────────── */
+  @media (max-width: 1024px) {
+    nav { padding: 0 24px; }
+    .nav-center { display: none; }
+    .si { padding: 0 32px; }
+    .sh { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .s-desc { max-width: 100%; }
+  }
+
+  @media (max-width: 768px) {
+    nav { height: 64px; }
+    .nav-logo-text { font-size: 17px; letter-spacing: 5px; }
+    .nav-right .btn-ghost { display: none; }
+    .btn-primary { padding: 8px 18px; }
+
+    .hero { padding: 96px 20px 80px; }
+    .hero-ring:nth-child(2) { width: 300px; height: 300px; }
+    .hero-ring:nth-child(3) { width: 430px; height: 430px; }
+    .hero-ring:nth-child(4) { width: 560px; height: 560px; }
+    .hero-ctas { flex-direction: column; align-items: center; }
+    .hero-ctas .btn-primary, .hero-ctas .btn-ghost { width: 100%; max-width: 300px; }
+
+    .si { padding: 0 20px; }
+    .sh { padding-top: 80px; padding-bottom: 44px; }
+
+    .cap-grid { grid-template-columns: 1fr; }
+    .cap-card { padding: 36px 24px; }
+    .cap-num { font-size: 56px; }
+
+    .pred-grid { grid-template-columns: 1fr; }
+    .pred-card { padding: 32px 24px; }
+
+    .cert-row { grid-template-columns: repeat(2,1fr); }
+
+    .flow-row { justify-content: flex-start; padding-left: 20px; }
+
+    .cta-form { flex-direction: column; }
+    .cta-input { border-right: 1px solid var(--border); border-bottom: none; }
+
+    footer { flex-direction: column; align-items: center; text-align: center; padding: 28px 20px; }
+  }
+
+  @media (max-width: 380px) {
+    .hero-headline { font-size: 52px; }
+    .cert-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="scan-line"></div>
+<div class="cursor-dot" id="cdot"></div>
+<div class="cursor-ring" id="cring"></div>
+
+<!-- ══ NAV ═══════════════════════════════════════════════════════════════════ -->
+<nav>
+  <a href="#top" class="nav-logo">
+    <svg viewBox="0 0 30 30" fill="none">
+      <ellipse cx="15" cy="15" rx="13" ry="8.5" stroke="#4a8fff" stroke-width="1"/>
+      <circle cx="15" cy="15" r="4.5" stroke="#4a8fff" stroke-width="1"/>
+      <circle cx="15" cy="15" r="1.8" fill="#4a8fff"/>
+      <line x1="2" y1="15" x2="7" y2="15" stroke="#4a8fff" stroke-width="0.7" opacity="0.4"/>
+      <line x1="23" y1="15" x2="28" y2="15" stroke="#4a8fff" stroke-width="0.7" opacity="0.4"/>
+    </svg>
+    <span class="nav-logo-text">Argus</span>
+  </a>
+
+  <ul class="nav-center">
+    <li><a href="#capabilities">Capabilities</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#predictive">Predictive AI</a></li>
+  </ul>
+
+  <div class="nav-right">
+    <a href="#contact" class="btn-ghost">Schedule Briefing</a>
+    <a href="#contact" class="btn-primary">Request Access</a>
+  </div>
+</nav>
+
+<!-- ══ HERO ══════════════════════════════════════════════════════════════════ -->
+<section class="hero" id="top">
+  <div class="hero-glow"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-ring"></div>
+
+  <svg class="hero-mark" viewBox="0 0 52 52" fill="none">
+    <ellipse cx="26" cy="26" rx="23" ry="14" stroke="#4a8fff" stroke-width="1.1"/>
+    <circle cx="26" cy="26" r="7.5" stroke="#4a8fff" stroke-width="1.1"/>
+    <circle cx="26" cy="26" r="2.8" fill="#4a8fff"/>
+    <line x1="3" y1="26" x2="11" y2="26" stroke="#4a8fff" stroke-width="0.8" opacity="0.4"/>
+    <line x1="41" y1="26" x2="49" y2="26" stroke="#4a8fff" stroke-width="0.8" opacity="0.4"/>
+    <line x1="26" y1="3" x2="26" y2="11" stroke="#4a8fff" stroke-width="0.8" opacity="0.3"/>
+    <line x1="26" y1="41" x2="26" y2="49" stroke="#4a8fff" stroke-width="0.8" opacity="0.3"/>
+  </svg>
+
+  <div class="hero-kicker">Omniscient Intelligence Platform</div>
+
+  <h1 class="hero-headline">All<br><em>Seeing.</em><br>All Knowing.</h1>
+
+  <div class="hero-motto">Act Before. Adapt Always.</div>
+
+  <p class="hero-sub">
+    Argus unifies intelligence from every available layer — open-source data, visual feeds, conversational signals, and financial indicators — into a single, continuously updated picture of the world.
+  </p>
+
+  <div class="hero-ctas">
+    <a href="#capabilities" class="btn-primary">Explore Capabilities</a>
+    <a href="#contact" class="btn-ghost">Schedule a Briefing</a>
+  </div>
+
+  <div class="hero-bottom-line"></div>
+</section>
+
+<!-- ══ TICKER ════════════════════════════════════════════════════════════════ -->
+<div class="ticker-bar">
+  <div class="ticker-track">
+    <span class="ticker-item"><span class="t-dot"></span>Open-Source Intelligence Fusion</span>
+    <span class="ticker-item"><span class="t-dot"></span>Real-Time Video Analytics</span>
+    <span class="ticker-item"><span class="t-dot"></span>Behavioral Pattern Recognition</span>
+    <span class="ticker-item"><span class="t-dot"></span>Geopolitical Forecasting Engine</span>
+    <span class="ticker-item"><span class="t-dot"></span>Financial Intelligence Layer</span>
+    <span class="ticker-item"><span class="t-dot"></span>Conversational Intelligence</span>
+    <span class="ticker-item"><span class="t-dot"></span>Entity Resolution & Graph Analysis</span>
+    <span class="ticker-item"><span class="t-dot"></span>Open-Source Intelligence Fusion</span>
+    <span class="ticker-item"><span class="t-dot"></span>Real-Time Video Analytics</span>
+    <span class="ticker-item"><span class="t-dot"></span>Behavioral Pattern Recognition</span>
+    <span class="ticker-item"><span class="t-dot"></span>Geopolitical Forecasting Engine</span>
+    <span class="ticker-item"><span class="t-dot"></span>Financial Intelligence Layer</span>
+    <span class="ticker-item"><span class="t-dot"></span>Conversational Intelligence</span>
+    <span class="ticker-item"><span class="t-dot"></span>Entity Resolution & Graph Analysis</span>
+  </div>
+</div>
+
+<!-- ══ CAPABILITIES ══════════════════════════════════════════════════════════ -->
+<section class="sw cap-pb" id="capabilities">
+  <div class="si">
+    <div class="sh reveal">
+      <div>
+        <div class="eyebrow">01 — Core Capabilities</div>
+        <h2 class="s-title">Intelligence<br>at Every Layer</h2>
+      </div>
+      <div>
+        <div class="s-rule"></div>
+        <p class="s-desc">Four integrated modules operate in parallel, continuously feeding a unified analytic core that learns and evolves with every signal ingested.</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width:1220px;margin:0 auto;padding:0 56px;" class="reveal">
+    <div class="cap-grid">
+
+      <div class="cap-card">
+        <div class="cap-num">01</div>
+        <div class="cap-icon">
+          <svg viewBox="0 0 22 22" fill="none" stroke="#4a8fff" stroke-width="1.2" stroke-linecap="round">
+            <circle cx="10" cy="10" r="6.5"/><line x1="15" y1="15" x2="20" y2="20"/>
+            <line x1="10" y1="7" x2="10" y2="10"/><line x1="8.5" y1="10" x2="11.5" y2="10"/>
+          </svg>
+        </div>
+        <h3 class="cap-title">OSINT & Database Intelligence</h3>
+        <p class="cap-body">Argus continuously scours public and authorized private databases, corporate filings, government records, and live internet streams. Our proprietary feed engine normalizes, deduplicates, and cross-references vast volumes of records into a structured intelligence graph — refreshed in real time.</p>
+        <div class="chips">
+          <span class="chip">OSINT</span>
+          <span class="chip">Dark Web Monitor</span>
+          <span class="chip">Entity Graph</span>
+          <span class="chip">Live Feeds</span>
+        </div>
+      </div>
+
+      <div class="cap-card">
+        <div class="cap-num">02</div>
+        <div class="cap-icon">
+          <svg viewBox="0 0 22 22" fill="none" stroke="#4a8fff" stroke-width="1.2" stroke-linecap="round">
+            <rect x="1" y="2" width="9" height="7" rx="0.5"/>
+            <rect x="12" y="2" width="9" height="7" rx="0.5"/>
+            <rect x="1" y="13" width="9" height="7" rx="0.5"/>
+            <rect x="12" y="13" width="9" height="7" rx="0.5"/>
+            <circle cx="5.5" cy="5.5" r="1.3"/>
+            <circle cx="16.5" cy="5.5" r="1.3"/>
+            <circle cx="5.5" cy="16.5" r="1.3"/>
+            <circle cx="16.5" cy="16.5" r="1.3"/>
+          </svg>
+        </div>
+        <h3 class="cap-title">Video Surveillance & Behavioral Analytics</h3>
+        <p class="cap-body">Integrated camera network management with AI-powered scene understanding. Argus automatically identifies behavioral anomalies, movement patterns, and recurring activity across authorized CCTV and IP camera feeds. Subject profiles are enriched with cross-referenced identity data and longitudinal movement histories.</p>
+        <div class="chips">
+          <span class="chip">Computer Vision</span>
+          <span class="chip">Pattern Recognition</span>
+          <span class="chip">Profile Engine</span>
+          <span class="chip">Multi-Camera</span>
+        </div>
+      </div>
+
+      <div class="cap-card">
+        <div class="cap-num">03</div>
+        <div class="cap-icon">
+          <svg viewBox="0 0 22 22" fill="none" stroke="#4a8fff" stroke-width="1.2" stroke-linecap="round">
+            <path d="M11 2C11 2 7 5 7 10v2.5l-1.5 1.5v1h9v-1L13 12.5V10c0-5-4-8-4-8z"/>
+            <line x1="8.5" y1="17" x2="13.5" y2="17"/>
+            <path d="M3.5 8.5 Q2 11 3.5 13.5" stroke-dasharray="1.5 1.2" opacity="0.45"/>
+            <path d="M18.5 8.5 Q20 11 18.5 13.5" stroke-dasharray="1.5 1.2" opacity="0.45"/>
+          </svg>
+        </div>
+        <h3 class="cap-title">Conversational Intelligence</h3>
+        <p class="cap-body">Deployed within authorized enterprise environments, Argus captures, transcribes, and semantically analyzes communications across boardroom sessions and recorded interactions. Speaker diarization, sentiment analysis, and keyword extraction deliver structured intelligence from every engagement — indexed within seconds of occurrence.</p>
+        <div class="chips">
+          <span class="chip">ASR Engine</span>
+          <span class="chip">NLP Analysis</span>
+          <span class="chip">Speaker ID</span>
+          <span class="chip">Sentiment</span>
+        </div>
+      </div>
+
+      <div class="cap-card">
+        <div class="cap-num">04</div>
+        <div class="cap-icon">
+          <svg viewBox="0 0 22 22" fill="none" stroke="#b8964a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="2,17 7,11 11,14 16,6 20,4"/>
+            <circle cx="20" cy="4" r="1.4" fill="#b8964a"/>
+            <line x1="2" y1="20" x2="20" y2="20" stroke="#4a8fff" stroke-width="0.6" opacity="0.25"/>
+          </svg>
+        </div>
+        <h3 class="cap-title">Financial Intelligence Profiling</h3>
+        <p class="cap-body">Entity profiles are deep-linked with aggregated financial indicators from public disclosures, market data, sanctions lists, corporate registries, and authorized financial intelligence feeds. Argus constructs comprehensive financial signatures — tracking corporate structures and ownership chains across jurisdictions continuously.</p>
+        <div class="chips">
+          <span class="chip">AML Signals</span>
+          <span class="chip">Corporate Graph</span>
+          <span class="chip">Sanctions</span>
+          <span class="chip">Asset Tracking</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ ARCHITECTURE ══════════════════════════════════════════════════════════ -->
+<section class="sw arch-bg" id="architecture">
+  <div class="si">
+    <div class="sh reveal">
+      <div>
+        <div class="eyebrow">02 — System Architecture</div>
+        <h2 class="s-title">How Argus<br>Sees Everything</h2>
+      </div>
+      <p class="s-desc">A unified ingestion layer feeds a real-time intelligence core. Every signal enriches every other — creating a compounding, self-improving knowledge base.</p>
+    </div>
+
+    <div class="flow-row reveal">
+      <div class="fn">
+        <div class="fc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#4a8fff" stroke-width="1.1">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M5 12 Q12 4 19 12 Q12 20 5 12Z"/>
+            <circle cx="12" cy="12" r="2.5" fill="#4a8fff"/>
+          </svg>
+        </div>
+        <div class="fl">Data Sources</div>
+      </div>
+      <div class="farrow"></div>
+      <div class="fn">
+        <div class="fc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#4a8fff" stroke-width="1.1">
+            <rect x="3" y="5" width="18" height="14" rx="1"/>
+            <line x1="3" y1="9.5" x2="21" y2="9.5"/>
+            <circle cx="6.5" cy="7.2" r="0.8" fill="#4a8fff"/>
+            <circle cx="9.5" cy="7.2" r="0.8" fill="#4a8fff"/>
+          </svg>
+        </div>
+        <div class="fl">Ingestion Layer</div>
+      </div>
+      <div class="farrow"></div>
+      <div class="fn">
+        <div class="fc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#4a8fff" stroke-width="1.1">
+            <polygon points="12,2 22,19 2,19"/>
+            <circle cx="12" cy="12.5" r="2.5" fill="#4a8fff"/>
+          </svg>
+        </div>
+        <div class="fl">AI Core</div>
+      </div>
+      <div class="farrow"></div>
+      <div class="fn">
+        <div class="fc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#4a8fff" stroke-width="1.1">
+            <circle cx="12" cy="12" r="3.5"/>
+            <line x1="12" y1="2" x2="12" y2="6.5"/>
+            <line x1="12" y1="17.5" x2="12" y2="22"/>
+            <line x1="2" y1="12" x2="6.5" y2="12"/>
+            <line x1="17.5" y1="12" x2="22" y2="12"/>
+            <circle cx="5.5" cy="5.5" r="1.4" stroke="#4a8fff"/>
+            <circle cx="18.5" cy="5.5" r="1.4" stroke="#4a8fff"/>
+            <circle cx="5.5" cy="18.5" r="1.4" stroke="#4a8fff"/>
+            <circle cx="18.5" cy="18.5" r="1.4" stroke="#4a8fff"/>
+          </svg>
+        </div>
+        <div class="fl">Entity Graph</div>
+      </div>
+      <div class="farrow"></div>
+      <div class="fn">
+        <div class="fc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#b8964a" stroke-width="1.1">
+            <rect x="2" y="2" width="20" height="20" rx="1"/>
+            <polyline points="5,17 9,11 13,14 19,7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="fl">Insight Output</div>
+      </div>
+    </div>
+
+    <div class="cert-row reveal">
+      <div class="cert-cell"><div class="cert-val">AES-256</div><div class="cert-lbl">Encryption Standard</div></div>
+      <div class="cert-cell"><div class="cert-val">SOC 2</div><div class="cert-lbl">Type II Certified</div></div>
+      <div class="cert-cell"><div class="cert-val">Zero Trust</div><div class="cert-lbl">Architecture</div></div>
+      <div class="cert-cell"><div class="cert-val">Air Gap</div><div class="cert-lbl">Deployment Option</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PREDICTIVE ═════════════════════════════════════════════════════════════ -->
+<section class="sw pred-pb" id="predictive">
+  <div class="si">
+    <div class="sh reveal">
+      <div>
+        <div class="eyebrow">03 — Predictive Intelligence</div>
+        <h2 class="s-title">Anticipate.<br>Not React.</h2>
+      </div>
+      <p class="s-desc">Argus's forecasting engine synthesizes cross-domain signals to project trajectories across geopolitical, financial, and operational domains with structured, auditable confidence.</p>
+    </div>
+
+    <div class="pred-grid reveal">
+      <div class="pred-card">
+        <div class="pred-bar"></div>
+        <h3 class="pred-title">Geopolitical Forecasting</h3>
+        <p class="pred-body">Argus synthesizes diplomatic signals, economic indicators, social sentiment, and open-source intelligence to model geopolitical scenarios across monitored regions. Probabilistic event trajectories are updated continuously as new signals emerge.</p>
+        <div class="pred-stat">Multi-horizon scenario modeling</div>
+      </div>
+      <div class="pred-card">
+        <div class="pred-bar"></div>
+        <h3 class="pred-title">Financial Market Intelligence</h3>
+        <p class="pred-body">Cross-referencing sentiment indicators, regulatory filings, social signals, and macro data, Argus surfaces risk-adjusted outlooks and anomaly alerts across equities, fixed income, commodities, and private markets — well ahead of consensus intelligence.</p>
+        <div class="pred-stat">Cross-asset risk signal detection</div>
+      </div>
+      <div class="pred-card">
+        <div class="pred-bar"></div>
+        <h3 class="pred-title">Operational Risk Modeling</h3>
+        <p class="pred-body">Entity-level behavioral baselines allow Argus to detect deviations before they become incidents. Whether insider threat, supply chain disruption, or reputational exposure — Argus quantifies risk vectors and generates prioritized mitigation intelligence for review.</p>
+        <div class="pred-stat">Behavioral deviation alerting</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA ════════════════════════════════════════════════════════════════════ -->
+<section class="cta-sec" id="contact">
+  <div class="cta-bg-txt">ARGUS</div>
+  <div class="cta-inner reveal">
+    <div class="eyebrow" style="margin-bottom:18px;">04 — Access</div>
+    <h2 class="cta-title">Request a<br>Confidential Briefing</h2>
+    <p class="cta-sub">Argus is available to qualified government agencies, enterprise security organizations, and authorized intelligence partners. All deployments are subject to a compliance and authorization review.</p>
+    <div class="cta-form">
+      <input type="email" class="cta-input" id="cemail" placeholder="secure@organization.gov">
+      <button class="cta-btn" id="cbtn" onclick="submitAccess()">Request Access</button>
+    </div>
+    <p class="cta-note">All deployments subject to legal compliance review — authorized use only</p>
+  </div>
+</section>
+
+<!-- ══ FOOTER ═════════════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="f-brand">Argus</div>
+  <div class="f-copy">© 2025 Argus Intelligence — All Rights Reserved</div>
+  <ul class="f-links">
+    <li><a href="#top">Privacy</a></li>
+    <li><a href="#top">Legal</a></li>
+    <li><a href="#top">Compliance</a></li>
+    <li><a href="#" id="login-trigger" onclick="openLogin(event)">Operator Login</a></li>
+  </ul>
+</footer>
+
+<!-- ══ LOGIN MODAL ════════════════════════════════════════════════════════════ -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <div class="login-scan"></div>
+    <button class="login-close" onclick="closeLogin()">&times;</button>
+    <div class="login-eye">
+      <svg viewBox="0 0 52 52" fill="none">
+        <ellipse cx="26" cy="26" rx="23" ry="14" stroke="#4a8fff" stroke-width="1.1"/>
+        <circle cx="26" cy="26" r="7.5" stroke="#4a8fff" stroke-width="1.1"/>
+        <circle cx="26" cy="26" r="2.8" fill="#4a8fff"/>
+      </svg>
+    </div>
+    <div class="login-title">Argus</div>
+    <div class="login-subtitle">Operator Authentication</div>
+    <div class="login-field">
+      <label class="login-label">User</label>
+      <input type="text" class="login-input" id="loginUser" placeholder="Enter identifier" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="login-field">
+      <label class="login-label">Password</label>
+      <input type="password" class="login-input" id="loginPass" placeholder="••••••••" autocomplete="off">
+    </div>
+    <div class="login-error" id="loginError">Authentication failed — invalid credentials</div>
+    <button class="login-submit" onclick="attemptLogin()">Authenticate</button>
+  </div>
+</div>
+
+<script>
+// ── Touch detection: disable cursor on touch/iPhone ──────────────────────────
+const isTouch = window.matchMedia('(pointer: coarse)').matches
+  || navigator.maxTouchPoints > 0
+  || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+const cdot = document.getElementById('cdot');
+const cring = document.getElementById('cring');
+
+if (isTouch) {
+  cdot.style.display = 'none';
+  cring.style.display = 'none';
+} else {
+  document.body.classList.add('use-crosshair');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cdot.style.left = mx + 'px';
+    cdot.style.top = my + 'px';
+  });
+
+  (function loop() {
+    rx += (mx - rx) * 0.13;
+    ry += (my - ry) * 0.13;
+    cring.style.left = rx + 'px';
+    cring.style.top = ry + 'px';
+    requestAnimationFrame(loop);
+  })();
+}
+
+// ── Smooth scroll for every anchor ──────────────────────────────────────────
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function(e) {
+    const id = this.getAttribute('href');
+    if (id === '#') return;
+    const target = document.querySelector(id);
+    if (!target) return;
+    e.preventDefault();
+    const navH = document.querySelector('nav').offsetHeight;
+    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - navH, behavior: 'smooth' });
+  });
+});
+
+// ── Scroll reveal ────────────────────────────────────────────────────────────
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('vis'); ro.unobserve(e.target); }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+// ── CTA form submit ──────────────────────────────────────────────────────────
+function submitAccess() {
+  const input = document.getElementById('cemail');
+  const btn   = document.getElementById('cbtn');
+  const val   = input.value.trim();
+
+  if (!val || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+    input.style.borderColor = '#c0392b';
+    const prev = input.placeholder;
+    input.placeholder = 'Enter a valid email address';
+    setTimeout(() => { input.style.borderColor = ''; input.placeholder = prev; }, 2400);
+    return;
+  }
+
+  input.disabled = true;
+  input.value = '';
+  input.placeholder = 'Your request has been received';
+  btn.textContent = 'Submitted';
+  btn.style.background = 'transparent';
+  btn.style.color = 'var(--accent)';
+  btn.style.cursor = 'default';
+  btn.disabled = true;
+}
+
+// ── Login modal ─────────────────────────────────────────────────────────────
+function openLogin(e) {
+  e.preventDefault();
+  document.getElementById('loginOverlay').classList.add('active');
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').classList.remove('show');
+  setTimeout(() => document.getElementById('loginUser').focus(), 350);
+}
+
+function closeLogin() {
+  document.getElementById('loginOverlay').classList.remove('active');
+}
+
+function attemptLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const err  = document.getElementById('loginError');
+
+  if (user === 'VM' && pass === 'ARGUS') {
+    err.classList.remove('show');
+    const btn = document.querySelector('.login-submit');
+    btn.textContent = 'Access Granted';
+    btn.style.background = 'transparent';
+    btn.style.color = '#27ae60';
+    btn.style.borderColor = '#27ae60';
+    setTimeout(() => {
+      window.location.href = 'https://vladoi1223.github.io/argustool/';
+    }, 600);
+  } else {
+    err.classList.add('show');
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginPass').focus();
+  }
+}
+
+// Enter key support for login
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && document.getElementById('loginOverlay').classList.contains('active')) {
+    attemptLogin();
+  }
+  if (e.key === 'Escape' && document.getElementById('loginOverlay').classList.contains('active')) {
+    closeLogin();
+  }
+});
+
+// Close on overlay background click
+document.getElementById('loginOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeLogin();
+});
+</script>
+</body>
+</html>
